@@ -29,13 +29,11 @@
 		<dependency>
 			<groupId>co.casterlabs.commons</groupId>
 			<artifactId>async</artifactId>
-			<version>1.7.0</version>
 			<scope>compile</scope>
 		</dependency>
 		<dependency>
 			<groupId>co.casterlabs</groupId>
 			<artifactId>rson</artifactId>
-			<version>1.17.9</version>
 			<scope>compile</scope>
 		</dependency>
 	</dependencies>

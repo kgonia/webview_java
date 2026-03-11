@@ -30,18 +30,19 @@ import co.casterlabs.rhs.HttpStatus.StandardHttpStatus;
 import co.casterlabs.rhs.protocol.http.HttpResponse;
 import co.casterlabs.rhs.protocol.http.HttpSession;
 import co.casterlabs.rhs.util.MimeTypes;
-import lombok.AllArgsConstructor;
-import lombok.NonNull;
 
 /**
  * A handler that serves UI files out of your jar.
  */
-@AllArgsConstructor
 public class ResourceHandler implements Function<HttpSession, HttpResponse> {
-    private final @NonNull String resourceBase;
+    private final String resourceBase;
 
     public ResourceHandler() {
         this("");
+    }
+
+    public ResourceHandler(String resourceBase) {
+        this.resourceBase = resourceBase == null ? "" : resourceBase;
     }
 
     @Override

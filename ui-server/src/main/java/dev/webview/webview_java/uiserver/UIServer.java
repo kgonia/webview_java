@@ -29,65 +29,82 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.util.function.Function;
 
-import co.casterlabs.rhs.HttpServer;
-import co.casterlabs.rhs.HttpServerBuilder;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
 import co.casterlabs.rhs.HttpStatus.StandardHttpStatus;
-import co.casterlabs.rhs.protocol.http.HttpProtocol;
 import co.casterlabs.rhs.protocol.http.HttpResponse;
 import co.casterlabs.rhs.protocol.http.HttpSession;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.SneakyThrows;
-import lombok.experimental.Accessors;
 
 /**
  * Serves files to the local machine, useful for bundling your own UI with your
  * Webview application.
  */
-@Accessors(chain = true)
 public class UIServer implements Closeable {
-    private @Setter Function<HttpSession, HttpResponse> handler;
+    private Function<HttpSession, HttpResponse> handler;
 
-    private HttpServer server;
+    private final HttpServer server;
+    private final int port;
+    private final String localAddress;
 
-    private @Getter int port;
-    private @Getter String localAddress;
+    public UIServer setHandler(Function<HttpSession, HttpResponse> handler) {
+        this.handler = handler;
+        return this;
+    }
 
-    @SneakyThrows
-    public UIServer() {
+    public int getPort() {
+        return this.port;
+    }
+
+    public String getLocalAddress() {
+        return this.localAddress;
+    }
+
+    public UIServer() throws IOException {
         String hostname = "localhost";
 
-        // Find a random port.
+        int selectedPort;
         try (ServerSocket serverSocket = new ServerSocket()) {
             serverSocket.setReuseAddress(false);
             serverSocket.bind(new InetSocketAddress(hostname, 0), 1);
-            this.port = serverSocket.getLocalPort();
+            selectedPort = serverSocket.getLocalPort();
         }
 
+        this.port = selectedPort;
         this.localAddress = String.format("http://%s:%d", hostname, this.port);
-
-        this.server = new HttpServerBuilder()
-            .withHostname(hostname)
-            .withPort(this.port)
-            .with(new HttpProtocol(), (session) -> {
-                if (this.handler == null) {
-                    return HttpResponse.newFixedLengthResponse(StandardHttpStatus.NOT_FOUND);
-                }
-
-                HttpResponse response = this.handler.apply(session);
-                return response == null ? HttpResponse.NO_RESPONSE : response;
-            })
-            .build();
+        this.server = HttpServer.create(new InetSocketAddress(hostname, this.port), 0);
+        this.server.createContext("/", this::handleExchange);
+        this.server.setExecutor(null);
     }
 
-    public UIServer start() throws IOException {
+    private void handleExchange(HttpExchange exchange) throws IOException {
+        HttpResponse response;
+
+        try {
+            if (this.handler == null) {
+                response = HttpResponse.newFixedLengthResponse(StandardHttpStatus.NOT_FOUND);
+            } else {
+                response = this.handler.apply(HttpSession.from(exchange));
+                if (response == null) {
+                    response = HttpResponse.newFixedLengthResponse(StandardHttpStatus.NOT_FOUND);
+                }
+            }
+        } catch (Exception e) {
+            response = HttpResponse.newFixedLengthResponse(StandardHttpStatus.INTERNAL_ERROR, "Internal Server Error")
+                .mime("text/plain; charset=utf-8");
+        }
+
+        response.writeTo(exchange);
+    }
+
+    public UIServer start() {
         this.server.start();
         return this;
     }
 
     @Override
-    public void close() throws IOException {
-        this.server.stop(true);
+    public void close() {
+        this.server.stop(0);
     }
 
 }

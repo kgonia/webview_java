@@ -19,6 +19,36 @@
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 	</properties>
 
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>co.casterlabs.commons</groupId>
+				<artifactId>platform</artifactId>
+				<version>${casterlabs.commons.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>co.casterlabs.commons</groupId>
+				<artifactId>io</artifactId>
+				<version>${casterlabs.commons.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>co.casterlabs.commons</groupId>
+				<artifactId>async</artifactId>
+				<version>${casterlabs.commons.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>co.casterlabs.commons</groupId>
+				<artifactId>functional</artifactId>
+				<version>${casterlabs.commons.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>co.casterlabs</groupId>
+				<artifactId>rson</artifactId>
+				<version>${rson.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<build>
 		<plugins>
 			<plugin>
