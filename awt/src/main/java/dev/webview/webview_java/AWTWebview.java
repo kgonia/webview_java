@@ -7,13 +7,15 @@ import java.awt.Graphics;
 import java.io.Closeable;
 import java.util.function.Consumer;
 
+import com.sun.jna.Native;
+import com.sun.jna.ptr.PointerByReference;
+
 import lombok.Getter;
 import lombok.Setter;
 
 /**
  * An AWT component a which will automatically initialize the webview when it's
  * considered "drawable".
- * 
  */
 public class AWTWebview extends Canvas implements Closeable {
     private static final long serialVersionUID = 5199512256429931156L;
@@ -57,9 +59,13 @@ public class AWTWebview extends Canvas implements Closeable {
         if (!this.initialized) {
             this.initialized = true;
 
-            // We need to create the webview off of the swing thread.
             Thread t = new Thread(() -> {
-                this.webview = new Webview(this.debug, this);
+                this.webview = new Webview(
+                    this.debug,
+                    new PointerByReference(Native.getComponentPointer(this)),
+                    this.lastSize.width,
+                    this.lastSize.height
+                );
 
                 this.updateSize();
 
@@ -84,9 +90,11 @@ public class AWTWebview extends Canvas implements Closeable {
 
     @Override
     public void close() {
-        this.webview.close();
+        if (this.webview != null) {
+            this.webview.close();
+            this.webview = null;
+        }
         this.initialized = false;
-        this.webview = null;
     }
 
 }
