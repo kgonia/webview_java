@@ -1,0 +1,9 @@
+{
+  "resources": {
+    "includes": [
+      {
+        "pattern": "dev/webview/webview_java/natives/.*"
+      }
+    ]
+  }
+}

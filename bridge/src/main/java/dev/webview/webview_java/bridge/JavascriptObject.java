@@ -182,7 +182,11 @@ public abstract class JavascriptObject {
     JsonElement get(@NonNull String property, @NonNull WebviewBridge bridge) throws Throwable {
         try {
             FieldMapping mapping = this.properties.get(property);
-            assert mapping != null : "Could not find property: " + property;
+            if (mapping == null) {
+                throw new IllegalArgumentException(
+                    "Property is not exposed: " + property + " (available: " + this.properties.keySet() + ")"
+                );
+            }
 
             return mapping.get();
         } catch (InvocationTargetException e) {
@@ -193,7 +197,11 @@ public abstract class JavascriptObject {
     void set(@NonNull String property, JsonElement value, @NonNull WebviewBridge bridge) throws Throwable {
         try {
             FieldMapping mapping = this.properties.get(property);
-            assert mapping != null : "Could not find property: " + property;
+            if (mapping == null) {
+                throw new IllegalArgumentException(
+                    "Property is not exposed: " + property + " (available: " + this.properties.keySet() + ")"
+                );
+            }
 
             mapping.set(value, bridge);
         } catch (InvocationTargetException e) {
@@ -205,7 +213,11 @@ public abstract class JavascriptObject {
     JsonElement invoke(@NonNull String function, @NonNull JsonArray arguments, @NonNull WebviewBridge bridge) throws Throwable {
         try {
             MethodMapping mapping = this.functions.get(function);
-            assert mapping != null : "Could not find function: " + function;
+            if (mapping == null) {
+                throw new IllegalArgumentException(
+                    "Function is not exposed: " + function + " (available: " + this.functions.keySet() + ")"
+                );
+            }
 
             return mapping.invoke(arguments, bridge);
         } catch (InvocationTargetException e) {

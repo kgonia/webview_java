@@ -172,6 +172,10 @@ final class WebviewNative {
         }
 
         for (String lib : libraries) {
+            if (tryLoadConfiguredNative(lib)) {
+                continue;
+            }
+
             File target = new File(new File(lib).getName());
             if (target.exists() && !target.delete()) {
                 throw new IOException("Unable to delete existing native library file: " + target.getAbsolutePath());
@@ -194,6 +198,30 @@ final class WebviewNative {
 
             System.load(target.getAbsolutePath());
         }
+    }
+
+    private static boolean tryLoadConfiguredNative(String bundledPath) throws IOException {
+        String configuredPath = System.getProperty("webview.native.path");
+        if (configuredPath != null && !configuredPath.isBlank()) {
+            File file = new File(configuredPath);
+            if (!file.isFile()) {
+                throw new IOException("webview.native.path does not point to an existing file: " + file.getAbsolutePath());
+            }
+            System.load(file.getAbsolutePath());
+            return true;
+        }
+
+        String configuredDir = System.getProperty("webview.native.dir");
+        if (configuredDir != null && !configuredDir.isBlank()) {
+            File file = new File(configuredDir, new File(bundledPath).getName());
+            if (!file.isFile()) {
+                throw new IOException("webview.native.dir does not contain " + file.getName() + ": " + file.getAbsolutePath());
+            }
+            System.load(file.getAbsolutePath());
+            return true;
+        }
+
+        return false;
     }
 
     long webview_create(boolean debug, long windowPointer) {

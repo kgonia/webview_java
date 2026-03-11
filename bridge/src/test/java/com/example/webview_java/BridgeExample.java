@@ -15,7 +15,8 @@ public class BridgeExample {
         Webview wv = new Webview(true); // Can optionally be created with an AWT component to be painted on.
         WebviewBridge bridge = new WebviewBridge(wv);
 
-        bridge.defineObject("Test", new TestObject());
+        TestObject testObject = new TestObject();
+        bridge.defineObject("Test", testObject);
 
         wv.bind("test", (_unused) -> {
             return "junk";
@@ -23,11 +24,22 @@ public class BridgeExample {
 
         wv.bind("setDarkAppearance", (arguments) -> {
             boolean shouldBeDark = isTrueArgument(arguments);
+            System.out.println("[BridgeExample] setDarkAppearance called: arguments=" + arguments + ", shouldBeDark=" + shouldBeDark);
             wv.setDarkAppearance(shouldBeDark); // Native window/title bar only on Windows.
             wv.eval(
                 "document.documentElement.dataset.theme = " + (shouldBeDark ? "'dark'" : "'light'") + ";"
             );
-            return null;
+            return "\"ok\"";
+        });
+
+        // WSL/WebKitGTK can be flaky with bridge object reflection/proxy access.
+        // Expose direct bound helpers as a robust fallback path.
+        wv.bind("ringBell", (_unused) -> {
+            testObject.ringBell();
+            return "\"ok\"";
+        });
+        wv.bind("getNanoTime", (_unused) -> {
+            return Long.toString(testObject.nanoTime);
         });
 
         wv.setTitle("My Webview App");
@@ -48,14 +60,44 @@ public class BridgeExample {
                 + "<body>"
                 + "<p>Nano Time: <span id='nano-time'></span></p>"
                 + "<p>\"Set Dark\" changes the page theme here and also requests dark native window chrome on Windows.</p>"
-                + "<button onclick='Test.ringBell();'>Ring Bell</button>"
-                + "<button onclick='setDarkAppearance(true);'>Set Dark</button>"
-                + "<button onclick='setDarkAppearance(false);'>Set Light</button>"
+                + "<button id='ring-btn'>Ring Bell</button>"
+                + "<button id='dark-btn'>Set Dark</button>"
+                + "<button id='light-btn'>Set Light</button>"
+                + "<p id='status' style='margin-top:10px;color:#666;'></p>"
                 + "<script>"
-                + "Test.__stores.svelte('nanoTime')"
-                + ".subscribe((time) => {"
-                + "document.querySelector('#nano-time').innerText = time;"
+                + "(() => {"
+                + "let initialized = false;"
+                + "const status = document.querySelector('#status');"
+                + "const setStatus = (text) => { if (status) status.innerText = text; };"
+                + "const initBridgeUi = () => {"
+                + "if (initialized) return;"
+                + "if (typeof window.setDarkAppearance !== 'function' || (typeof window.getNanoTime !== 'function' && (!window.Test || !window.Test.__stores))) {"
+                + "setStatus('Waiting for bridge...');"
+                + "setTimeout(initBridgeUi, 50);"
+                + "return;"
+                + "}"
+                + "initialized = true;"
+                + "setStatus('Bridge ready.');"
+                + "document.querySelector('#ring-btn').addEventListener('click', () => {"
+                + "const ring = (typeof window.ringBell === 'function') ? window.ringBell : (() => Test.ringBell());"
+                + "Promise.resolve(ring()).then((v) => console.log('ringBell ->', v)).catch((e) => console.error('ringBell failed', e));"
                 + "});"
+                + "document.querySelector('#dark-btn').addEventListener('click', () => {"
+                + "Promise.resolve(setDarkAppearance(true)).then((v) => console.log('setDarkAppearance(true) ->', v)).catch((e) => console.error('setDarkAppearance(true) failed', e));"
+                + "});"
+                + "document.querySelector('#light-btn').addEventListener('click', () => {"
+                + "Promise.resolve(setDarkAppearance(false)).then((v) => console.log('setDarkAppearance(false) ->', v)).catch((e) => console.error('setDarkAppearance(false) failed', e));"
+                + "});"
+                + "const nanoTimeEl = document.querySelector('#nano-time');"
+                + "setInterval(() => {"
+                + "const nanoProvider = (typeof window.getNanoTime === 'function') ? window.getNanoTime() : Test.nanoTime;"
+                + "Promise.resolve(nanoProvider).then((time) => {"
+                + "nanoTimeEl.innerText = time;"
+                + "}).catch((e) => console.error('nanoTime poll failed', e));"
+                + "}, 100);"
+                + "};"
+                + "initBridgeUi();"
+                + "})();"
                 + "</script>"
                 + "</body>"
                 + "</html>"
@@ -79,7 +121,7 @@ public class BridgeExample {
         public final NestedTestObject nested = new NestedTestObject();
 
         @JavascriptValue(allowSet = false, watchForMutate = true)
-        public long nanoTime = -1;
+        public volatile long nanoTime = -1;
         {
             AsyncTask.create(() -> {
                 try {
