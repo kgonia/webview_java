@@ -33,8 +33,6 @@ import java.io.Closeable;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.sun.jna.ptr.PointerByReference;
-
 import co.casterlabs.commons.platform.Platform;
 import dev.webview.webview_java.WebviewNative.BindCallback;
 import lombok.NonNull;
@@ -72,7 +70,7 @@ public class Webview implements Closeable, Runnable {
      * @see         #Webview(boolean, int, int)
      */
     public Webview(boolean debug) {
-        this(debug, (PointerByReference) null);
+        this(debug, 0L);
     }
 
     /**
@@ -83,14 +81,14 @@ public class Webview implements Closeable, Runnable {
      * @param height preset - height
      */
     public Webview(boolean debug, int width, int height) {
-        this(debug, (PointerByReference) null, width, height);
+        this(debug, 0L, width, height);
     }
 
     /**
      * @deprecated Use this only if you absolutely know what you're doing.
      */
     @Deprecated
-    public Webview(boolean debug, @Nullable PointerByReference windowPointer) {
+    public Webview(boolean debug, long windowPointer) {
         this(debug, windowPointer, 800, 600);
     }
 
@@ -98,7 +96,7 @@ public class Webview implements Closeable, Runnable {
      * @deprecated Use this only if you absolutely know what you're doing.
      */
     @Deprecated
-    public Webview(boolean debug, @Nullable PointerByReference windowPointer, int width, int height) {
+    public Webview(boolean debug, long windowPointer, int width, int height) {
         $pointer = N.webview_create(debug, windowPointer);
 
         this.loadURL(null);

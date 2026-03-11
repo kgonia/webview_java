@@ -2,8 +2,6 @@ package dev.webview.webview_java.example.fx;
 
 import java.lang.reflect.InvocationTargetException;
 
-import com.sun.jna.ptr.PointerByReference;
-
 import dev.webview.webview_java.Webview;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -40,7 +38,7 @@ public class FxExample extends Application {
     private void initWv() throws InvocationTargetException, NoSuchMethodException, IllegalAccessException {
         Scene s = stage.getScene();
 
-        wv = new Webview(true, new PointerByReference(FXStageDetect.getWindowPointer(stage)),
+        wv = new Webview(true, FXStageDetect.getWindowHandle(stage),
                 (int)s.getWidth(), (int)s.getHeight());
         wv.setTitle("TestWindow");
         // note: not allow to resize

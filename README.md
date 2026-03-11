@@ -1,6 +1,8 @@
 # Webview
 
-The Java port of the [webview project](https://github.com/webview/webview). It uses JNA and auto-extracts the required dll/dylib/so libraries for your current system.
+The Java port of the [webview project](https://github.com/webview/webview). It uses Java 25 Foreign Function & Memory (FFM) and auto-extracts the required dll/dylib/so libraries for your current system.
+
+**Runtime requirement:** Java 25+
 
 <div align="center">
     <img alt="browser" src="demo.png" width="50%" />
@@ -48,6 +50,11 @@ Both MUSL and GLibC are supported out of the box. So it should work fine under d
 ### macOS
 
 macOS requires that all UI code be executed from the first thread, which means you will need to launch Java with `-XstartOnFirstThread`. This also means that the Webview AWT helper will NOT work at all.
+
+### AWT helper note
+The AWT embedding helper resolves native component handles through JDK internals. On Java 25, run with:
+
+`--add-opens java.desktop/java.awt=ALL-UNNAMED`
 
 ## Getting the code
 

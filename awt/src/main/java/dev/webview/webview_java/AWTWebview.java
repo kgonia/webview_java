@@ -7,9 +7,6 @@ import java.awt.Graphics;
 import java.io.Closeable;
 import java.util.function.Consumer;
 
-import com.sun.jna.Native;
-import com.sun.jna.ptr.PointerByReference;
-
 import lombok.Getter;
 import lombok.Setter;
 
@@ -60,9 +57,11 @@ public class AWTWebview extends Canvas implements Closeable {
             this.initialized = true;
 
             Thread t = new Thread(() -> {
+                long nativeHandle = _AwtHandleHelper.resolve(this);
+
                 this.webview = new Webview(
                     this.debug,
-                    new PointerByReference(Native.getComponentPointer(this)),
+                    nativeHandle,
                     this.lastSize.width,
                     this.lastSize.height
                 );
