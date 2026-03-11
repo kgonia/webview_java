@@ -1,13 +1,14 @@
 package dev.webview.webview_java.example.fx;
 
+import java.lang.reflect.InvocationTargetException;
+
 import com.sun.jna.ptr.PointerByReference;
+
 import dev.webview.webview_java.Webview;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-
-import java.lang.reflect.InvocationTargetException;
 
 /**
  * do not support resize!

@@ -21,9 +21,12 @@ public class BridgeExample {
             return "junk";
         });
 
-        // Calling `await echo(1,2,3)` will return `[1,2,3]`
         wv.bind("setDarkAppearance", (arguments) -> {
-            wv.setDarkAppearance(arguments.contains("true")); // Use an actual Json parser. This is just a dirty example.
+            boolean shouldBeDark = isTrueArgument(arguments);
+            wv.setDarkAppearance(shouldBeDark); // Native window/title bar only on Windows.
+            wv.eval(
+                "document.documentElement.dataset.theme = " + (shouldBeDark ? "'dark'" : "'light'") + ";"
+            );
             return null;
         });
 
@@ -31,8 +34,20 @@ public class BridgeExample {
         wv.setSize(800, 600);
         wv.setHTML(
             "<!DOCTYPE html>"
-                + "<html>"
+                + "<html data-theme='light'>"
+                + "<head>"
+                + "<style>"
+                + ":root { color-scheme: light dark; font-family: sans-serif; }"
+                + "html, body { margin: 0; padding: 0; }"
+                + "body { padding: 24px; background: #ffffff; color: #111111; transition: background .2s ease, color .2s ease; }"
+                + "button { margin-right: 8px; padding: 8px 12px; }"
+                + "html[data-theme='dark'] body { background: #111111; color: #f5f5f5; }"
+                + "html[data-theme='dark'] button { background: #2a2a2a; color: #f5f5f5; border: 1px solid #555; }"
+                + "</style>"
+                + "</head>"
+                + "<body>"
                 + "<p>Nano Time: <span id='nano-time'></span></p>"
+                + "<p>\"Set Dark\" changes the page theme here and also requests dark native window chrome on Windows.</p>"
                 + "<button onclick='Test.ringBell();'>Ring Bell</button>"
                 + "<button onclick='setDarkAppearance(true);'>Set Dark</button>"
                 + "<button onclick='setDarkAppearance(false);'>Set Light</button>"
@@ -42,11 +57,21 @@ public class BridgeExample {
                 + "document.querySelector('#nano-time').innerText = time;"
                 + "});"
                 + "</script>"
+                + "</body>"
                 + "</html>"
         );
 
         wv.run(); // Run the webview event loop, the webview is fully disposed when this returns.
         wv.close(); // Free any resources allocated.
+    }
+
+    private static boolean isTrueArgument(String arguments) {
+        if (arguments == null) {
+            return false;
+        }
+
+        String normalized = arguments.trim();
+        return "[true]".equals(normalized) || "true".equalsIgnoreCase(normalized);
     }
 
     public static class TestObject extends JavascriptObject {

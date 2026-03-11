@@ -33,6 +33,7 @@ import java.util.List;
 import com.sun.jna.Callback;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
+import com.sun.jna.Pointer;
 import com.sun.jna.Structure;
 import com.sun.jna.ptr.PointerByReference;
 
@@ -302,5 +303,6 @@ interface WebviewNative extends Library {
             return Arrays.asList("major", "minor", "patch", "version_number", "pre_release", "build_metadata");
         }
     }
+
 
 }
