@@ -29,17 +29,13 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.util.function.Function;
 
-import org.jetbrains.annotations.Nullable;
-
-import co.casterlabs.rhs.server.HttpListener;
-import co.casterlabs.rhs.server.HttpResponse;
-import co.casterlabs.rhs.server.HttpServer;
-import co.casterlabs.rhs.server.HttpServerBuilder;
-import co.casterlabs.rhs.session.HttpSession;
-import co.casterlabs.rhs.session.WebsocketListener;
-import co.casterlabs.rhs.session.WebsocketSession;
+import co.casterlabs.rhs.HttpServer;
+import co.casterlabs.rhs.HttpServerBuilder;
+import co.casterlabs.rhs.HttpStatus.StandardHttpStatus;
+import co.casterlabs.rhs.protocol.http.HttpProtocol;
+import co.casterlabs.rhs.protocol.http.HttpResponse;
+import co.casterlabs.rhs.protocol.http.HttpSession;
 import lombok.Getter;
-import lombok.NonNull;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import lombok.experimental.Accessors;
@@ -73,21 +69,15 @@ public class UIServer implements Closeable {
         this.server = new HttpServerBuilder()
             .withHostname(hostname)
             .withPort(this.port)
-            .build(new HttpListener() {
-                @Override
-                public @Nullable HttpResponse serveHttpSession(@NonNull HttpSession session) {
-                    if (handler == null) {
-                        return null;
-                    } else {
-                        return handler.apply(session);
-                    }
+            .with(new HttpProtocol(), (session) -> {
+                if (this.handler == null) {
+                    return HttpResponse.newFixedLengthResponse(StandardHttpStatus.NOT_FOUND);
                 }
 
-                @Override
-                public @Nullable WebsocketListener serveWebsocketSession(@NonNull WebsocketSession session) {
-                    return null; // Drop
-                }
-            });
+                HttpResponse response = this.handler.apply(session);
+                return response == null ? HttpResponse.NO_RESPONSE : response;
+            })
+            .build();
     }
 
     public UIServer start() throws IOException {
@@ -97,7 +87,7 @@ public class UIServer implements Closeable {
 
     @Override
     public void close() throws IOException {
-        this.server.stop();
+        this.server.stop(true);
     }
 
 }

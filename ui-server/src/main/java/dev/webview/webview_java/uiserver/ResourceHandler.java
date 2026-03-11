@@ -26,9 +26,9 @@ package dev.webview.webview_java.uiserver;
 import java.io.InputStream;
 import java.util.function.Function;
 
-import co.casterlabs.rhs.protocol.StandardHttpStatus;
-import co.casterlabs.rhs.server.HttpResponse;
-import co.casterlabs.rhs.session.HttpSession;
+import co.casterlabs.rhs.HttpStatus.StandardHttpStatus;
+import co.casterlabs.rhs.protocol.http.HttpResponse;
+import co.casterlabs.rhs.protocol.http.HttpSession;
 import co.casterlabs.rhs.util.MimeTypes;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -46,7 +46,7 @@ public class ResourceHandler implements Function<HttpSession, HttpResponse> {
 
     @Override
     public HttpResponse apply(HttpSession session) {
-        String path = this.resourceBase + session.getUri();
+        String path = this.resourceBase + session.uri().path;
         String mimeType = MimeTypes.getMimeForType(path.substring(path.lastIndexOf('.') + 1));
 
         InputStream in = ResourceHandler.class.getResourceAsStream(path);
@@ -57,7 +57,7 @@ public class ResourceHandler implements Function<HttpSession, HttpResponse> {
         } else {
             return HttpResponse
                 .newChunkedResponse(StandardHttpStatus.OK, in)
-                .setMimeType(mimeType);
+                .mime(mimeType);
         }
     }
 

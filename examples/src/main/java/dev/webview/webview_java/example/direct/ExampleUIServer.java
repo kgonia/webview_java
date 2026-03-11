@@ -2,8 +2,8 @@ package dev.webview.webview_java.example.direct;
 
 import java.io.IOException;
 
-import co.casterlabs.rhs.protocol.StandardHttpStatus;
-import co.casterlabs.rhs.server.HttpResponse;
+import co.casterlabs.rhs.HttpStatus.StandardHttpStatus;
+import co.casterlabs.rhs.protocol.http.HttpResponse;
 import dev.webview.webview_java.Webview;
 import dev.webview.webview_java.uiserver.UIServer;
 
@@ -15,7 +15,7 @@ public class ExampleUIServer {
 
         server.setHandler((session) -> {
             return HttpResponse.newFixedLengthResponse(StandardHttpStatus.OK, "Hello world!")
-                .setMimeType("text/plain");
+                .mime("text/plain");
         });
 
         server.start();
