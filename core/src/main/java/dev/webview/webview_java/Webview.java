@@ -29,7 +29,6 @@ import static dev.webview.webview_java.WebviewNative.WV_HINT_MAX;
 import static dev.webview.webview_java.WebviewNative.WV_HINT_MIN;
 import static dev.webview.webview_java.WebviewNative.WV_HINT_NONE;
 
-import java.awt.Component;
 import java.io.Closeable;
 
 import org.jetbrains.annotations.Nullable;
@@ -86,40 +85,6 @@ public class Webview implements Closeable, Runnable {
      */
     public Webview(boolean debug, int width, int height) {
         this(debug, null, width, height);
-    }
-
-    /**
-     * Creates a new Webview. <br/>
-     * The default size will be set, and if the size is set again before loading the
-     * URL, a splash will appear.<br/>
-     * eg:
-     * 
-     * <pre>
-     * <code>
-     *   WebView wv = new WebView(true);
-     *   wv.setSize(1280, 720);
-     *   wv.loadURL("...")
-     * </code>
-     * </pre>
-     * 
-     * It's recommended that setting size together:
-     * 
-     * <pre>
-     * <code>
-     *   WebView wv = new WebView(true, 1280, 720);
-     *   wv.loadURL("...")
-     * </code>
-     * </pre>
-     * 
-     * @param debug  Enables devtools/inspect element if true.
-     * 
-     * @param target The target awt component, such as a {@link java.awt.JFrame} or
-     *               {@link java.awt.Canvas}. Must be "drawable".
-     * 
-     * @see          #Webview(boolean, PointerByReference, int, int)
-     */
-    public Webview(boolean debug, @NonNull Component target) {
-        this(debug, new PointerByReference(Native.getComponentPointer(target)));
     }
 
     /**
