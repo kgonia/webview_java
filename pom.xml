@@ -9,6 +9,7 @@
 
 	<modules>
 		<module>core</module>
+		<module>awt</module>
 		<module>bridge</module>
 		<module>ui-server</module>
 		<module>examples</module>

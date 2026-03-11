@@ -20,6 +20,12 @@
 	<dependencies>
 		<dependency>
 			<groupId>dev.webview.webview_java</groupId>
+			<artifactId>awt</artifactId>
+			<version>${project.parent.version}</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>dev.webview.webview_java</groupId>
 			<artifactId>bridge</artifactId>
 			<version>${project.parent.version}</version>
 			<scope>compile</scope>

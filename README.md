@@ -49,11 +49,22 @@ Both MUSL and GLibC are supported out of the box. So it should work fine under d
 
 macOS requires that all UI code be executed from the first thread, which means you will need to launch Java with `-XstartOnFirstThread`. This also means that the Webview AWT helper will NOT work at all.
 
+## Modules
+
+| Artifact  | Description |
+|-----------|-------------|
+| `core`    | Core webview functionality — no AWT dependency. Use this for standalone windows or non-AWT UI frameworks (e.g. JavaFX). |
+| `awt`     | Optional AWT/Swing integration. Provides `AWTWebview`, an `java.awt.Canvas` that embeds a webview inside any AWT/Swing hierarchy. Depends on `core`. |
+| `bridge`  | JavaScript ↔ Java bridge (reflection-based). Depends on `core`. |
+| `ui-server` | Embedded HTTP server for serving local UI resources. Depends on `core`. |
+
+> **Note:** macOS requires `-XstartOnFirstThread` for all UI code, which means `AWTWebview` (from the `awt` module) will **not** work on macOS.
+
 ## Getting the code
 
 [![](https://jitpack.io/v/webview/webview_java.svg)](https://jitpack.io/#webview/webview_java)
 
-Replace `_VERSION` with the latest version or commit in this repo. If you want the Bridge bindings you'll need both `core` and `bridge`.
+Replace `_VERSION` with the latest version or commit in this repo. If you want the Bridge bindings you'll need both `core` and `bridge`. For AWT/Swing embedding add the `awt` artifact.
 
 <details>
   <summary>Maven</summary>
@@ -66,9 +77,17 @@ Replace `_VERSION` with the latest version or commit in this repo. If you want t
     </repository>
 </repositories>
 
+<!-- Core (always required) -->
 <dependency>
     <groupId>com.github.webview.webview_java</groupId>
     <artifactId>core</artifactId>
+    <version>_VERSION</version>
+</dependency>
+
+<!-- Optional: AWT/Swing embedding -->
+<dependency>
+    <groupId>com.github.webview.webview_java</groupId>
+    <artifactId>awt</artifactId>
     <version>_VERSION</version>
 </dependency>
 ```
@@ -85,7 +104,11 @@ allprojects {
 }
 
 dependencies {
+  // Core (always required)
   implementation 'com.github.webview.webview_java:core:_VERSION'
+
+  // Optional: AWT/Swing embedding
+  implementation 'com.github.webview.webview_java:awt:_VERSION'
 }
 ```
 
@@ -97,7 +120,11 @@ dependencies {
 ```sbt
 resolvers += "jitpack" at "https://jitpack.io"
 
-libraryDependencies += "com.github.webview.webview_java" % "core" % "\_VERSION"
+// Core (always required)
+libraryDependencies += "com.github.webview.webview_java" % "core" % "_VERSION"
+
+// Optional: AWT/Swing embedding
+libraryDependencies += "com.github.webview.webview_java" % "awt" % "_VERSION"
 ```
 
 </details>
@@ -108,7 +135,9 @@ libraryDependencies += "com.github.webview.webview_java" % "core" % "\_VERSION"
 ```lein
 :repositories [["jitpack" "https://jitpack.io"]]
 
-:dependencies [[com.github.webview.webview_java/core "_VERSION"]]
+:dependencies [[com.github.webview.webview_java/core "_VERSION"]
+               ;; Optional: AWT/Swing embedding
+               [com.github.webview.webview_java/awt "_VERSION"]]
 ```
 
 </details>
